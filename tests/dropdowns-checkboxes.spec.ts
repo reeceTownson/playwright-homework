@@ -4,28 +4,25 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Veterinarians' }).click();
   await page.getByRole('link', { name: 'All' }).click();
-  await expect(page.getByRole('heading', { name: 'Veterinarians' })).toBeVisible();
+  await expect(page.getByRole('heading')).toHaveText('Veterinarians');
 });
 
 test('Validate selected specialties', async ({ page }) => {
   const specialtiesField = page.locator('.selected-specialties');
-  const radiology = page.getByRole('checkbox', { name: 'radiology' });
-  const surgery = page.getByRole('checkbox', { name: 'surgery' });
-  const dentistry = page.getByRole('checkbox', { name: 'dentistry' });
 
   await page.getByRole('row', { name: 'Helen Leary' }).getByRole('button', { name: 'Edit Vet' }).click();
   await expect(specialtiesField).toHaveText('radiology');
 
   await specialtiesField.click();
-  await expect(radiology).toBeChecked();
-  await expect(surgery).not.toBeChecked();
-  await expect(dentistry).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'radiology' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'surgery' })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'dentistry' })).not.toBeChecked();
 
-  await surgery.check();
-  await radiology.uncheck();
+  await page.getByRole('checkbox', { name: 'surgery' }).check();
+  await page.getByRole('checkbox', { name: 'radiology' }).uncheck();
   await expect(specialtiesField).toHaveText('surgery');
 
-  await dentistry.check();
+  await page.getByRole('checkbox', { name: 'dentistry' }).check();
   await expect(specialtiesField).toHaveText('surgery, dentistry');
 });
 
@@ -38,11 +35,9 @@ test('Select all specialties', async ({ page }) => {
   await specialtiesField.click();
   for (const checkbox of await page.getByRole('checkbox').all()) {
     await checkbox.check();
-  }
-
-  for (const checkbox of await page.getByRole('checkbox').all()) {
     await expect(checkbox).toBeChecked();
   }
+
   for (const specialty of ['radiology', 'surgery', 'dentistry']) {
     await expect(specialtiesField).toContainText(specialty);
   }
@@ -59,10 +54,8 @@ test('Unselect all specialties', async ({ page }) => {
   await specialtiesField.click();
   for (const checkbox of await page.getByRole('checkbox').all()) {
     await checkbox.uncheck();
-  }
-
-  for (const checkbox of await page.getByRole('checkbox').all()) {
     await expect(checkbox).not.toBeChecked();
   }
+
   await expect(specialtiesField).toBeEmpty();
 });
