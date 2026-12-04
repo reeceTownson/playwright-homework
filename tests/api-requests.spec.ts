@@ -14,7 +14,9 @@ test('Validation of delete specialty', async ({ page, request }) => {
   await expect(specialtyRow).toBeVisible();
 
   page.once('dialog', dialog => dialog.accept());
+  const deleteResponse = page.waitForResponse('**/api/specialties/*');
   await specialtyRow.getByRole('button', { name: 'Delete' }).click();
+  await deleteResponse;
   await expect(specialtyRow).toHaveCount(0);
 });
 
