@@ -4,55 +4,54 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Owners' }).click();
   await page.getByRole('link', { name: 'Search' }).click();
-  await expect(page.getByRole('heading', { name: 'Owners' })).toBeVisible();
+  await expect(page.getByRole('heading')).toHaveText('Owners');
 });
 
 test('Validate selected pet types from the list', async ({ page }) => {
   await page.getByRole('link', { name: 'George Franklin' }).click();
   await expect(page.locator('.ownerFullName')).toHaveText('George Franklin');
 
-  const leo = page.locator('app-pet-list').filter({ hasText: 'Leo' });
-  await leo.getByRole('button', { name: 'Edit Pet' }).click();
-  await expect(page.getByRole('heading', { name: 'Pet' })).toBeVisible();
+  await page.locator('app-pet-list', { hasText: 'Leo' }).getByRole('button', { name: 'Edit Pet' }).click();
+  await expect(page.getByRole('heading')).toHaveText('Pet');
   await expect(page.locator('#owner_name')).toHaveValue('George Franklin');
 
-  const typeField = page.locator('#type1');
-  const typeDropdown = page.locator('#type');
-  await expect(typeField).toHaveValue('cat');
+  const petTypeInputField = page.locator('#type1');
+  const petTypeDropdown = page.locator('#type');
+  await expect(petTypeInputField).toHaveValue('cat');
 
-  const petTypes = await typeDropdown.locator('option').allTextContents();
+  const petTypes = await petTypeDropdown.locator('option').allTextContents();
   for (const petType of petTypes) {
-    await typeDropdown.selectOption(petType);
-    await expect(typeField).toHaveValue(petType);
+    await petTypeDropdown.selectOption(petType);
+    await expect(petTypeInputField).toHaveValue(petType);
   }
 });
 
 test('Validate the pet type update', async ({ page }) => {
   await page.getByRole('link', { name: 'Eduardo Rodriquez' }).click();
 
-  const rosy = page.locator('app-pet-list').filter({ hasText: 'Rosy' });
-  const typeField = page.locator('#type1');
-  const typeDropdown = page.locator('#type');
+  const petRosySection = page.locator('app-pet-list', { hasText: 'Rosy' });
+  const petTypeInputField = page.locator('#type1');
+  const petTypeDropdown = page.locator('#type');
 
-  await rosy.getByRole('button', { name: 'Edit Pet' }).click();
+  await petRosySection.getByRole('button', { name: 'Edit Pet' }).click();
   await expect(page.locator('#name')).toHaveValue('Rosy');
-  await expect(typeField).toHaveValue('dog');
+  await expect(petTypeInputField).toHaveValue('dog');
 
-  await typeDropdown.selectOption('bird');
-  await expect(typeField).toHaveValue('bird');
-  await expect(typeDropdown).toHaveValue('bird');
+  await petTypeDropdown.selectOption('bird');
+  await expect(petTypeInputField).toHaveValue('bird');
+  await expect(petTypeDropdown).toHaveValue('bird');
   await page.getByRole('button', { name: 'Update Pet' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Owner Information' })).toBeVisible();
-  await expect(rosy.locator('dd').nth(2)).toHaveText('bird');
+  await expect(page.getByRole('heading').first()).toHaveText('Owner Information');
+  await expect(petRosySection.locator('dd').nth(2)).toHaveText('bird');
 
-  await rosy.getByRole('button', { name: 'Edit Pet' }).click();
-  await expect(typeField).toHaveValue('bird');
-  await typeDropdown.selectOption('dog');
-  await expect(typeField).toHaveValue('dog');
-  await expect(typeDropdown).toHaveValue('dog');
+  await petRosySection.getByRole('button', { name: 'Edit Pet' }).click();
+  await expect(petTypeInputField).toHaveValue('bird');
+  await petTypeDropdown.selectOption('dog');
+  await expect(petTypeInputField).toHaveValue('dog');
+  await expect(petTypeDropdown).toHaveValue('dog');
   await page.getByRole('button', { name: 'Update Pet' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Owner Information' })).toBeVisible();
-  await expect(rosy.locator('dd').nth(2)).toHaveText('dog');
+  await expect(page.getByRole('heading').first()).toHaveText('Owner Information');
+  await expect(petRosySection.locator('dd').nth(2)).toHaveText('dog');
 });
