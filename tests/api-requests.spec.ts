@@ -39,7 +39,7 @@ test('Add and delete veterinarian', async ({ page, request }) => {
   await expect(page.getByRole('heading')).toHaveText('Edit Veterinarian');
   await page.locator('.dropdown-display').click();
   await page.getByRole('checkbox', { name: 'dentistry' }).check();
-  await page.getByRole('heading').click();
+  await page.locator('.dropdown-display').click();
   await page.getByRole('button', { name: 'Save Vet' }).click();
   await expect(vetRow.locator('td:nth-child(2) div')).toHaveText('dentistry');
 
@@ -75,7 +75,7 @@ test('New specialty is displayed', async ({ page, request }) => {
   await page.locator('.dropdown-display').click();
   await page.getByRole('checkbox', { name: 'surgery' }).uncheck();
   await page.getByRole('checkbox', { name: 'api testing ninja' }).check();
-  await page.getByRole('heading').click();
+  await page.locator('.dropdown-display').click();
   await page.getByRole('button', { name: 'Save Vet' }).click();
   await expect(vetRow.locator('td:nth-child(2) div')).toHaveText('api testing ninja');
 
