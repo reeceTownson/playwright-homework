@@ -52,7 +52,9 @@ test('Select the desired date in the calendar', async ({ page }) => {
   await expect(petTomSection.locator('dd').nth(1)).toHaveText('2014-05-02');
   await expect(petTomSection.locator('dd').nth(2)).toHaveText('dog');
 
+  const deletePetResponse = page.waitForResponse('**/api/pets/*');
   await petTomSection.getByRole('button', { name: 'Delete Pet' }).click();
+  await deletePetResponse;
   await expect(petTomSection).toHaveCount(0);
 });
 
@@ -90,7 +92,9 @@ test('Select the dates of visits and validate dates order', async ({ page }) => 
 
   for (const description of ['dermatologists visit', 'massage therapy']) {
     const visitRow = petSamanthaSection.locator('app-visit-list tr', { hasText: description });
+    const deleteVisitResponse = page.waitForResponse('**/api/visits/*');
     await visitRow.getByRole('button', { name: 'Delete Visit' }).click();
+    await deleteVisitResponse;
     await expect(visitRow).toHaveCount(0);
   }
 });
