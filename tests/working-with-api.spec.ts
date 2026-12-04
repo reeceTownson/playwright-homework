@@ -62,3 +62,22 @@ test('mocking API request', async ({ page }) => {
 
   await expect(petSections.first().getByRole('button', { name: 'Delete Visit' })).toHaveCount(10);
 });
+
+test('Intercept API response', async ({ page }) => {
+  const specialties = Array.from({ length: 10 }, (_, index) => ({ id: 1000 + index, name: `specialty ${index + 1}` }));
+
+  await page.route('**/api/vets', async route => {
+    const response = await route.fetch();
+    const vets = await response.json();
+    const sharonJenkins = vets.find((vet: { lastName: string }) => vet.lastName === 'Jenkins');
+    sharonJenkins.specialties = specialties;
+    await route.fulfill({ response, json: vets });
+  });
+
+  await page.goto('/vets');
+  await expect(page.getByRole('heading')).toHaveText('Veterinarians');
+
+  await expect(page.getByRole('row', { name: 'Sharon Jenkins' }).locator('td:nth-child(2) div')).toHaveText(
+    specialties.map(specialty => specialty.name)
+  );
+});
