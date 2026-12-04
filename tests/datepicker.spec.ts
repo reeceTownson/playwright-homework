@@ -47,19 +47,19 @@ test('Select the desired date in the calendar', async ({ page }) => {
   await page.locator('#type').selectOption('dog');
   await page.getByRole('button', { name: 'Save Pet' }).click();
 
-  const tom = page.locator('app-pet-list').filter({ hasText: 'Tom' });
-  await expect(tom.locator('dd').nth(0)).toHaveText('Tom');
-  await expect(tom.locator('dd').nth(1)).toHaveText('2014-05-02');
-  await expect(tom.locator('dd').nth(2)).toHaveText('dog');
+  const petTomSection = page.locator('app-pet-list', { hasText: 'Tom' });
+  await expect(petTomSection.locator('dd').nth(0)).toHaveText('Tom');
+  await expect(petTomSection.locator('dd').nth(1)).toHaveText('2014-05-02');
+  await expect(petTomSection.locator('dd').nth(2)).toHaveText('dog');
 
-  await tom.getByRole('button', { name: 'Delete Pet' }).click();
-  await expect(tom).toHaveCount(0);
+  await petTomSection.getByRole('button', { name: 'Delete Pet' }).click();
+  await expect(petTomSection).toHaveCount(0);
 });
 
 test('Select the dates of visits and validate dates order', async ({ page }) => {
   await page.getByRole('link', { name: 'Jean Coleman' }).click();
-  const samantha = page.locator('app-pet-list').filter({ hasText: 'Samantha' });
-  await samantha.getByRole('button', { name: 'Add Visit' }).click();
+  const petSamanthaSection = page.locator('app-pet-list', { hasText: 'Samantha' });
+  await petSamanthaSection.getByRole('button', { name: 'Add Visit' }).click();
 
   await expect(page.getByRole('heading')).toHaveText('New Visit');
   await expect(page.locator('app-visit-add tr').nth(1).locator('td').nth(0)).toHaveText('Samantha');
@@ -71,16 +71,16 @@ test('Select the dates of visits and validate dates order', async ({ page }) => 
   await page.locator('#description').fill('dermatologists visit');
   await page.getByRole('button', { name: 'Add Visit' }).click();
 
-  await expect(samantha.locator('app-visit-list tr').nth(1).locator('td').first()).toHaveText(formatDate(today, '-'));
+  await expect(petSamanthaSection.locator('app-visit-list tr').nth(1).locator('td').first()).toHaveText(formatDate(today, '-'));
 
-  await samantha.getByRole('button', { name: 'Add Visit' }).click();
+  await petSamanthaSection.getByRole('button', { name: 'Add Visit' }).click();
   const fortyFiveDaysAgo = new Date();
   fortyFiveDaysAgo.setDate(today.getDate() - 45);
   await selectDateInCalendar(page, fortyFiveDaysAgo);
   await page.locator('#description').fill('massage therapy');
   await page.getByRole('button', { name: 'Add Visit' }).click();
 
-  const visitDates = samantha.locator('app-visit-list tr td:first-child');
+  const visitDates = petSamanthaSection.locator('app-visit-list tr td:first-child');
   await expect(visitDates.nth(1)).toHaveText(formatDate(fortyFiveDaysAgo, '-'));
   const dateAbove = new Date(await visitDates.nth(0).innerText());
   const newVisitDate = new Date(await visitDates.nth(1).innerText());
@@ -89,7 +89,7 @@ test('Select the dates of visits and validate dates order', async ({ page }) => 
   expect(newVisitDate > dateBelow).toBeTruthy();
 
   for (const description of ['dermatologists visit', 'massage therapy']) {
-    const visitRow = samantha.locator('app-visit-list tr').filter({ hasText: description });
+    const visitRow = petSamanthaSection.locator('app-visit-list tr', { hasText: description });
     await visitRow.getByRole('button', { name: 'Delete Visit' }).click();
     await expect(visitRow).toHaveCount(0);
   }
