@@ -49,16 +49,16 @@ test('mocking API request', async ({ page }) => {
   await expect(ownerRows.last().getByRole('cell').nth(4)).toHaveText(/Luna\s+Milo\s+Daisy\s+Charlie\s+Coco/);
 
   await ownerRows.first().getByRole('link').click();
-  await expect(page.getByRole('heading', { name: 'Owner Information' })).toBeVisible();
+  await expect(page.getByRole('heading').first()).toHaveText('Owner Information');
 
   await expect(page.locator('.ownerFullName')).toHaveText('Anna Smith');
   await expect(page.getByRole('row', { name: 'Address' }).getByRole('cell')).toHaveText('12 Baker Street');
   await expect(page.getByRole('row', { name: 'City' }).getByRole('cell')).toHaveText('Oxford');
   await expect(page.getByRole('row', { name: 'Telephone' }).getByRole('cell')).toHaveText('1234567890');
 
-  const pets = page.locator('app-pet-list');
-  await expect(pets).toHaveCount(2);
-  await expect(pets.locator('dl > dd:nth-of-type(1)')).toHaveText(['Bella', 'Rocky']);
+  const petSections = page.locator('app-pet-list');
+  await expect(petSections).toHaveCount(2);
+  await expect(petSections.locator('dl > dd:nth-of-type(1)')).toHaveText(['Bella', 'Rocky']);
 
-  await expect(pets.first().getByRole('button', { name: 'Delete Visit' })).toHaveCount(10);
+  await expect(petSections.first().getByRole('button', { name: 'Delete Visit' })).toHaveCount(10);
 });
